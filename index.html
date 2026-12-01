@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Software Store</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Navbar */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 16px; border-radius: 8px; border: none; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: 0.2s; display: inline-block; text-align: center;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    /* Layout */
+    .container { max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
+    .hidden { display: none !important; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 40px 16px 32px; }
+    .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 20px; }
+    .trust-bar {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      margin-top: 16px; font-size: 0.85rem; color: var(--muted);
+    }
+    .trust-pill { background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 99px; }
+
+    /* Cards & Grid */
+    .section-title { font-size: 1.35rem; font-weight: 700; margin: 24px 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+    .price { font-size: 1.4rem; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+    .price span { font-size: 0.82rem; font-weight: 500; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card-actions .btn { flex: 1; }
+
+    /* Portal Tabs */
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .tab {
+      padding: 10px 16px; cursor: pointer; font-weight: 600; color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Badges */
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      font-size: 0.78rem; font-weight: 600; margin-right: 6px;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+
+    /* Forms */
+    .form-card { max-width: 480px; margin: 20px auto; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; background: #fff;
+    }
+    input:disabled { background: #f1f5f9; color: var(--muted); cursor: not-allowed; }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .alert {
+      padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 14px;
+    }
+    .alert-error { background: #fee2e2; color: #991b1b; }
+    .alert-success { background: #dcfce7; color: #166534; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200;
+    }
+    .modal {
+      background: var(--card); border-radius: 12px; max-width: 440px; width: 100%;
+      padding: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="#" class="brand" id="navHome">BizSoft Store</a>
+    <div class="nav-actions">
+      <button class="btn btn-outline btn-sm" id="btnStoreView">Store</button>
+      <button class="btn btn-outline btn-sm hidden" id="btnPortalView">My Account</button>
+      <button class="btn btn-primary btn-sm" id="btnOpenAuth">Login / Register</button>
+      <button class="btn btn-danger btn-sm hidden" id="btnLogout">Logout</button>
+    </div>
+  </nav>
+
+  <!-- PUBLIC STOREFRONT VIEW -->
+  <main id="storeView" class="container">
+    <section class="hero">
+      <h1>Business Software Built for Speed</h1>
+      <p>One-time purchase. No monthly fees. Each software license includes access on 1 PC and 1 Mobile device.</p>
+      <div class="trust-bar">
+        <span class="trust-pill">One-Time Payment</span>
+        <span class="trust-pill">1 PC + 1 Mobile Included</span>
+        <span class="trust-pill">Instant Cloud Activation</span>
+      </div>
+    </section>
+
+    <h2 class="section-title">Available Software</h2>
+    <div id="productGrid" class="grid">
+      <p style="color: var(--muted);">Loading software catalog...</p>
+    </div>
+  </main>
+
+  <!-- CUSTOMER PORTAL VIEW (LOGGED IN) -->
+  <section id="portalView" class="container hidden">
+    <div class="tabs">
+      <div class="tab active" data-tab="licenses">My Software & Devices</div>
+      <div class="tab" data-tab="profile">Edit Profile</div>
+    </div>
+
+    <!-- TAB 1: LICENSES -->
+    <div id="tabLicenses">
+      <h2 class="section-title">My Purchased Software</h2>
+      <div id="licenseGrid" class="grid">
+        <p style="color: var(--muted);">Loading your licenses...</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PROFILE EDITOR -->
+    <div id="tabProfile" class="hidden">
+      <div class="card form-card">
+        <h3>Account & Business Details</h3>
+        <p style="margin-bottom: 16px;">Update your contact info anytime. Business name can be edited up to 2 times.</p>
+        <div id="profileMsg" class="alert hidden"></div>
+
+        <form id="profileForm">
+          <div class="form-group">
+            <label>Email Address (Locked)</label>
+            <input type="email" id="profEmail" disabled />
+          </div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="profFullName" required />
+          </div>
+          <div class="form-group">
+            <label>Phone / WhatsApp Number</label>
+            <input type="tel" id="profPhone" required />
+          </div>
+          <div class="form-group">
+            <label>Business Name</label>
+            <input type="text" id="profBusinessName" required />
+            <div class="hint" id="editCountHint">Edits remaining: 2</div>
+          </div>
+          <div class="form-group">
+            <label>Business Address</label>
+            <textarea id="profAddress" rows="2" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH MODAL (LOGIN / REGISTER) -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="authTitle">Login to Your Account</h3>
+        <button class="close-btn" id="closeAuthModal">&times;</button>
+      </div>
+      <div id="authMsg" class="alert hidden"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">Login</button>
+        <p style="text-align: center; font-size: 0.85rem;">
+          New customer? <a href="#" id="switchToRegister" style="color: var(--primary); font-weight: 600;">Create an account</a>
+        </p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regFullName" required />
+        </div>
+        <div class="form-group">
+          <label>Business Name</label>
+          <input type="text" id="regBusinessName" required />
+        </div>
+        <div class="form-group">
+          <label>Phone / WhatsApp</label>
+          <input type="tel" id="regPhone" required />
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="regAddress" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" required />
+        </div>
+        <div class="form-group">
+          <label>Password (min 6 characters)</label>
+          <input type="password" id="regPassword" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">Register Account</button>
+        <p style="text-align: center; font-size: 0.85rem;">
+          Already have an account? <a href="#" id="switchToLogin" style="color: var(--primary); font-weight: 600;">Login</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- BUY MODAL -->
+  <div id="buyModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="buyProductTitle">Purchase Software</h3>
+        <button class="close-btn" id="closeBuyModal">&times;</button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 12px;">
+        One-time membership for <strong id="buyProductPrice"></strong>. Includes 1 PC + 1 Mobile license.
+      </p>
+      <div class="alert alert-success" style="font-size: 0.84rem;">
+        <strong>How to activate:</strong><br/>
+        1. Click the WhatsApp button below to get our UPI / Payment link.<br/>
+        2. Share your payment screenshot & registered email.<br/>
+        3. Your software unlocks instantly in <strong>My Account</strong>.
+      </div>
+      <a id="whatsappBuyBtn" href="#" target="_blank" class="btn btn-success" style="width: 100%;">
+        Pay & Activate on WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- FIREBASE & APP LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, query, where
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // ==========================================
+    // 1. PASTE YOUR FIREBASE CONFIG & WHATSAPP
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdzHg4wXsdPD_4KDgAK5jLVUopMnUiBrk",
+      authDomain: "software-store-onhand.firebaseapp.com",
+      projectId: "software-store-onhand",
+      storageBucket: "software-store-onhand.firebasestorage.app",
+      messagingSenderId: "196755711866",
+      appId: "1:196755711866:web:5a29e298ce0f1590f358c3"
+    };
+    const WHATSAPP_NUMBER = "+918788368694"; // Replace with your number (no +)
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // State
+    let currentUser = null;
+    let currentProfile = null;
+    let productsCache = {};
+
+    // DOM Elements
+    const storeView = document.getElementById("storeView");
+    const portalView = document.getElementById("portalView");
+    const btnStoreView = document.getElementById("btnStoreView");
+    const btnPortalView = document.getElementById("btnPortalView");
+    const btnOpenAuth = document.getElementById("btnOpenAuth");
+    const btnLogout = document.getElementById("btnLogout");
+    const authModal = document.getElementById("authModal");
+    const buyModal = document.getElementById("buyModal");
+
+    // Navigation
+    function showStore() {
+      storeView.classList.remove("hidden");
+      portalView.classList.add("hidden");
+    }
+    function showPortal() {
+      if (!currentUser) return openAuthModal("login");
+      storeView.classList.add("hidden");
+      portalView.classList.remove("hidden");
+      loadUserLicenses();
+      loadUserProfile();
+    }
+    document.getElementById("navHome").onclick = (e) => { e.preventDefault(); showStore(); };
+    btnStoreView.onclick = showStore;
+    btnPortalView.onclick = showPortal;
+
+    // Portal Tabs
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        document.getElementById("tabLicenses").classList.toggle("hidden", target !== "licenses");
+        document.getElementById("tabProfile").classList.toggle("hidden", target !== "profile");
+      };
+    });
+
+    // Auth Modal Controls
+    function openAuthModal(mode = "login") {
+      document.getElementById("authMsg").classList.add("hidden");
+      if (mode === "login") {
+        document.getElementById("authTitle").textContent = "Login to Your Account";
+        document.getElementById("loginForm").classList.remove("hidden");
+        document.getElementById("registerForm").classList.add("hidden");
+      } else {
+        document.getElementById("authTitle").textContent = "Create Customer Account";
+        document.getElementById("loginForm").classList.add("hidden");
+        document.getElementById("registerForm").classList.remove("hidden");
+      }
+      authModal.classList.remove("hidden");
+    }
+    btnOpenAuth.onclick = () => openAuthModal("login");
+    document.getElementById("closeAuthModal").onclick = () => authModal.classList.add("hidden");
+    document.getElementById("switchToRegister").onclick = (e) => { e.preventDefault(); openAuthModal("register"); };
+    document.getElementById("switchToLogin").onclick = (e) => { e.preventDefault(); openAuthModal("login"); };
+    document.getElementById("closeBuyModal").onclick = () => buyModal.classList.add("hidden");
+
+    function showMsg(elId, text, isError = false) {
+      const el = document.getElementById(elId);
+      el.textContent = text;
+      el.className = "alert " + (isError ? "alert-error" : "alert-success");
+      el.classList.remove("hidden");
+    }
+
+    // ==========================================
+    // 2. LOAD PUBLIC PRODUCT CATALOG
+    // ==========================================
+    async function loadProducts() {
+      const grid = document.getElementById("productGrid");
+      try {
+        const q = query(collection(db, "products"), where("active", "==", true));
+        const snap = await getDocs(q);
+        grid.innerHTML = "";
+        if (snap.empty) {
+          grid.innerHTML = "<p style='color:var(--muted)'>No software products available yet.</p>";
+          return;
+        }
+        snap.forEach(docSnap => {
+          const p = docSnap.data();
+          const id = docSnap.id;
+          productsCache[id] = p;
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <h3>${p.name}</h3>
+              <p>${p.description}</p>
+              <div class="price">₹${p.price} <span>one-time</span></div>
+            </div>
+            <div class="card-actions">
+              ${p.demoUrl ? `<a href="${p.demoUrl}" target="_blank" class="btn btn-outline">Live Demo</a>` : ""}
+              <button class="btn btn-primary buy-trigger" data-id="${id}">Buy Now</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        document.querySelectorAll(".buy-trigger").forEach(btn => {
+          btn.onclick = () => openBuyModal(btn.dataset.id);
+        });
+      } catch (err) {
+        grid.innerHTML = `<p style="color:var(--danger)">Failed to load products: ${err.message}</p>`;
+      }
+    }
+
+    function openBuyModal(productId) {
+      if (!currentUser) {
+        openAuthModal("register");
+        showMsg("authMsg", "Please register or login first so we can link the license to your account.", false);
+        return;
+      }
+      const p = productsCache[productId];
+      document.getElementById("buyProductTitle").textContent = p.name;
+      document.getElementById("buyProductPrice").textContent = `₹${p.price}`;
+      const text = encodeURIComponent(
+        `Hi, I want to buy ${p.name} (₹${p.price}).\nMy Account Email: ${currentUser.email}\nProduct ID: ${productId}`
+      );
+      document.getElementById("whatsappBuyBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+      buyModal.classList.remove("hidden");
+    }
+
+    // ==========================================
+    // 3. AUTHENTICATION (LOGIN / REGISTER)
+    // ==========================================
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("loginEmail").value.trim(),
+          document.getElementById("loginPassword").value
+        );
+        authModal.classList.add("hidden");
+      } catch (err) {
+        showMsg("authMsg", err.message, true);
+      }
+    };
+
+    document.getElementById("registerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        // Matches Stage 1 Firestore Security Rules exactly
+        await setDoc(doc(db, "users", cred.user.uid), {
+          email: cred.user.email,
+          fullName: document.getElementById("regFullName").value.trim(),
+          businessName: document.getElementById("regBusinessName").value.trim(),
+          phone: document.getElementById("regPhone").value.trim(),
+          address: document.getElementById("regAddress").value.trim(),
+          businessNameEdits: 0,
+          role: "customer",
+          createdAt: new Date().toISOString()
+        });
+        authModal.classList.add("hidden");
+        showPortal();
+      } catch (err) {
+        showMsg("authMsg", err.message, true);
+      }
+    };
+
+    btnLogout.onclick = async () => {
+      await signOut(auth);
+      showStore();
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      btnPortalView.classList.toggle("hidden", !user);
+      btnLogout.classList.toggle("hidden", !user);
+      btnOpenAuth.classList.toggle("hidden", !!user);
+    });
+
+    // ==========================================
+    // 4. CUSTOMER PORTAL: LICENSES & PROFILE
+    // ==========================================
+    async function loadUserLicenses() {
+      const grid = document.getElementById("licenseGrid");
+      grid.innerHTML = "<p style='color:var(--muted)'>Checking your licenses...</p>";
+      try {
+        const snap = await getDocs(collection(db, "users", currentUser.uid, "licenses"));
+        grid.innerHTML = "";
+        if (snap.empty) {
+          grid.innerHTML = `<p style="color:var(--muted)">You haven't purchased any software yet. Visit the Store to get started.</p>`;
+          return;
+        }
+        snap.forEach(docSnap => {
+          const lic = docSnap.data();
+          const prod = productsCache[lic.productId] || { name: lic.productId, appUrl: "#" };
+          const pcBound = !!lic.pcDeviceId;
+          const mobBound = !!lic.mobileDeviceId;
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <div style="margin-bottom:8px;">
+                <span class="badge ${lic.status === 'active' ? 'badge-green' : 'badge-gray'}">
+                  ${lic.status.toUpperCase()}
+                </span>
+              </div>
+              <h3>${prod.name}</h3>
+              <p style="margin-bottom:10px; font-size:0.84rem;">
+                <strong>PC Slot:</strong> ${pcBound ? `Locked (${lic.pcDeviceLabel || 'Registered PC'})` : 'Available'}<br/>
+                <strong>Mobile Slot:</strong> ${mobBound ? `Locked (${lic.mobileDeviceLabel || 'Registered Phone'})` : 'Available'}
+              </p>
+            </div>
+            <div class="card-actions">
+              ${lic.status === 'active'
+                ? `<a href="${prod.appUrl}" class="btn btn-primary">Launch Software</a>`
+                : `<button class="btn btn-outline" disabled>Inactive</button>`}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        grid.innerHTML = `<p style="color:var(--danger)">Error: ${err.message}</p>`;
+      }
+    }
+
+    async function loadUserProfile() {
+      const snap = await getDoc(doc(db, "users", currentUser.uid));
+      if (!snap.exists()) return;
+      currentProfile = snap.data();
+      document.getElementById("profEmail").value = currentProfile.email;
+      document.getElementById("profFullName").value = currentProfile.fullName || "";
+      document.getElementById("profPhone").value = currentProfile.phone || "";
+      document.getElementById("profBusinessName").value = currentProfile.businessName || "";
+      document.getElementById("profAddress").value = currentProfile.address || "";
+
+      const remaining = Math.max(0, 2 - (currentProfile.businessNameEdits || 0));
+      document.getElementById("editCountHint").textContent = `Business name edits remaining: ${remaining}`;
+      document.getElementById("profBusinessName").disabled = remaining === 0;
+    }
+
+    document.getElementById("profileForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentProfile) return;
+      const newBizName = document.getElementById("profBusinessName").value.trim();
+      const bizChanged = newBizName !== currentProfile.businessName;
+
+      if (bizChanged && (currentProfile.businessNameEdits || 0) >= 2) {
+        return showMsg("profileMsg", "You have reached the maximum 2 business name edits. Contact support.", true);
+      }
+
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          fullName: document.getElementById("profFullName").value.trim(),
+          phone: document.getElementById("profPhone").value.trim(),
+          address: document.getElementById("profAddress").value.trim(),
+          businessName: newBizName,
+          businessNameEdits: bizChanged
+            ? (currentProfile.businessNameEdits || 0) + 1
+            : (currentProfile.businessNameEdits || 0)
+        });
+        showMsg("profileMsg", "Profile updated successfully!", false);
+        loadUserProfile();
+      } catch (err) {
+        showMsg("profileMsg", "Update failed: " + err.message, true);
+      }
+    };
+
+    // Init
+    loadProducts();
+  </script>
+</body>
+</html>
