@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — BizSoft</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    .hidden { display: none !important; }
+
+    /* Navbar */
+    nav {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .brand { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+
+    /* Layout */
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; overflow-x: auto; }
+    .tab {
+      padding: 10px 16px; cursor: pointer; font-weight: 600; color: var(--muted);
+      border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.92rem; background: #0f172a; color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 14px; border-radius: 8px; border: none; cursor: pointer;
+      font-weight: 600; font-size: 0.86rem; transition: 0.2s; display: inline-block;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Badges & Alerts */
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 700; margin-right: 6px;
+    }
+    .badge-green { background: #14532d; color: #86efac; }
+    .badge-red { background: #7f1d1d; color: #fca5a5; }
+    .badge-blue { background: #1e3a8a; color: #93c5fd; }
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 0.86rem; margin-bottom: 14px; }
+    .alert-error { background: #7f1d1d; color: #fecaca; }
+    .alert-success { background: #14532d; color: #bbf7d0; }
+
+    .license-row {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-top: 10px;
+    }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="brand">BizSoft Admin</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="adminEmailLabel" style="font-size:0.82rem; color:var(--muted);"></span>
+      <button id="btnLogout" class="btn btn-danger btn-sm hidden">Logout</button>
+    </div>
+  </nav>
+
+  <!-- LOGIN VIEW -->
+  <main id="loginView" class="container" style="max-width:420px; margin-top:40px;">
+    <div class="card">
+      <h3>Admin Sign In</h3>
+      <div id="loginMsg" class="alert hidden"></div>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="loginEmail" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="dashboardView" class="container hidden">
+    <div id="globalMsg" class="alert hidden"></div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="customers">Customers & Licenses</div>
+      <div class="tab" data-tab="products">Manage Products</div>
+    </div>
+
+    <!-- TAB 1: CUSTOMERS & LICENSES -->
+    <section id="tabCustomers">
+      <!-- Quick Activate License Card -->
+      <div class="card">
+        <h3>Activate License After Payment</h3>
+        <form id="activateLicenseForm" class="form-grid">
+          <div class="form-group">
+            <label>Customer</label>
+            <select id="actCustomer" required></select>
+          </div>
+          <div class="form-group">
+            <label>Software Product</label>
+            <select id="actProduct" required></select>
+          </div>
+          <div class="form-group">
+            <label>Payment Reference (UPI / Txn ID)</label>
+            <input type="text" id="actPayRef" placeholder="e.g. UPI-43219876" required />
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn btn-success" style="width:100%;">Activate License</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Search & Customer List -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3 style="margin:0;">Registered Customers</h3>
+          <div style="display:flex; gap:8px; flex:1; max-width:340px;">
+            <input type="text" id="customerSearch" placeholder="Search name, email, business..." />
+            <button id="btnRefreshCustomers" class="btn btn-outline btn-sm">Refresh</button>
+          </div>
+        </div>
+        <div id="customerList">
+          <p style="color:var(--muted);">Loading customers...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MANAGE PRODUCTS -->
+    <section id="tabProducts" class="hidden">
+      <div class="card">
+        <h3>Add or Update Software Product</h3>
+        <form id="productForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Product ID (lowercase, no spaces)</label>
+              <input type="text" id="prodId" placeholder="e.g. medstock" required />
+            </div>
+            <div class="form-group">
+              <label>Software Name</label>
+              <input type="text" id="prodName" placeholder="e.g. MedStock Pharmacy POS" required />
+            </div>
+            <div class="form-group">
+              <label>One-Time Price (₹)</label>
+              <input type="number" id="prodPrice" placeholder="2999" required />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="prodActive">
+                <option value="true">Active (Visible in Store)</option>
+                <option value="false">Hidden (Draft)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>App URL (Protected Software)</label>
+              <input type="url" id="prodAppUrl" placeholder="https://your-site.com/medstock.html" required />
+            </div>
+            <div class="form-group">
+              <label>Demo URL (Optional)</label>
+              <input type="url" id="prodDemoUrl" placeholder="https://your-site.com/demo.html" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Short Description</label>
+            <textarea id="prodDesc" rows="2" placeholder="Fast billing, stock tracking, and daily profit reports." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Product</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Existing Products</h3>
+        <div id="adminProductGrid" class="grid">
+          <p style="color:var(--muted);">Loading products...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // ==========================================
+    // 1. PASTE YOUR FIREBASE CONFIG HERE
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdzHg4wXsdPD_4KDgAK5jLVUopMnUiBrk",
+      authDomain: "software-store-onhand.firebaseapp.com",
+      projectId: "software-store-onhand",
+      storageBucket: "software-store-onhand.firebasestorage.app",
+      messagingSenderId: "196755711866",
+      appId: "1:196755711866:web:5a29e298ce0f1590f358c3"
+    };
+    const ADMIN_UID = "GVtdpB4dHtSS70a7rCGsdNjRW4Z2";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allCustomers = [];
+    let allProducts = [];
+
+    // Helpers
+    function showAlert(id, text, isError = false) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "alert " + (isError ? "alert-error" : "alert-success");
+      el.classList.remove("hidden");
+      if (id === "globalMsg") setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        document.getElementById("tabCustomers").classList.toggle("hidden", target !== "customers");
+        document.getElementById("tabProducts").classList.toggle("hidden", target !== "products");
+      };
+    });
+
+    // ==========================================
+    // 2. ADMIN AUTHENTICATION
+    // ==========================================
+    document.getElementById("adminLoginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("loginEmail").value.trim(),
+          document.getElementById("loginPassword").value
+        );
+      } catch (err) {
+        showAlert("loginMsg", err.message, true);
+      }
+    };
+
+    document.getElementById("btnLogout").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user && user.uid === ADMIN_UID) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("dashboardView").classList.remove("hidden");
+        document.getElementById("btnLogout").classList.remove("hidden");
+        document.getElementById("adminEmailLabel").textContent = user.email;
+        await Promise.all([loadProducts(), loadCustomers()]);
+      } else {
+        if (user && user.uid !== ADMIN_UID) {
+          await signOut(auth);
+          showAlert("loginMsg", "Access denied. This account is not an Admin.", true);
+        }
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("dashboardView").classList.add("hidden");
+        document.getElementById("btnLogout").classList.add("hidden");
+        document.getElementById("adminEmailLabel").textContent = "";
+      }
+    });
+
+    // ==========================================
+    // 3. PRODUCTS MANAGEMENT
+    // ==========================================
+    async function loadProducts() {
+      const snap = await getDocs(collection(db, "products"));
+      allProducts = [];
+      snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+
+      // Populate Activate dropdown
+      const sel = document.getElementById("actProduct");
+      sel.innerHTML = allProducts.length
+        ? allProducts.map(p => `<option value="${p.id}">${p.name} (₹${p.price})</option>`).join("")
+        : `<option value="">No products yet</option>`;
+
+      // Render Product Grid
+      const grid = document.getElementById("adminProductGrid");
+      if (!allProducts.length) {
+        grid.innerHTML = `<p style="color:var(--muted);">No products added yet.</p>`;
+        return;
+      }
+      grid.innerHTML = "";
+      allProducts.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "license-row";
+        card.innerHTML = `
+          <div style="margin-bottom:6px;">
+            <span class="badge ${p.active ? 'badge-green' : 'badge-red'}">${p.active ? 'ACTIVE' : 'HIDDEN'}</span>
+            <span class="badge badge-blue">${p.id}</span>
+          </div>
+          <strong>${p.name}</strong> — ₹${p.price}<br/>
+          <small style="color:var(--muted);">${p.description || ""}</small>
+          <div class="row-actions">
+            <button class="btn btn-outline btn-sm edit-prod">Edit</button>
+            <button class="btn btn-danger btn-sm del-prod">Delete</button>
+          </div>
+        `;
+        card.querySelector(".edit-prod").onclick = () => {
+          document.getElementById("prodId").value = p.id;
+          document.getElementById("prodName").value = p.name || "";
+          document.getElementById("prodPrice").value = p.price || 0;
+          document.getElementById("prodActive").value = String(!!p.active);
+          document.getElementById("prodAppUrl").value = p.appUrl || "";
+          document.getElementById("prodDemoUrl").value = p.demoUrl || "";
+          document.getElementById("prodDesc").value = p.description || "";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        card.querySelector(".del-prod").onclick = async () => {
+          if (!confirm(`Delete product "${p.name}"?`)) return;
+          await deleteDoc(doc(db, "products", p.id));
+          showAlert("globalMsg", `Deleted ${p.name}`);
+          loadProducts();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("productForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("prodId").value.trim().toLowerCase().replace(/\s+/g, "_");
+      try {
+        await setDoc(doc(db, "products", id), {
+          name: document.getElementById("prodName").value.trim(),
+          price: Number(document.getElementById("prodPrice").value),
+          active: document.getElementById("prodActive").value === "true",
+          appUrl: document.getElementById("prodAppUrl").value.trim(),
+          demoUrl: document.getElementById("prodDemoUrl").value.trim(),
+          description: document.getElementById("prodDesc").value.trim()
+        });
+        document.getElementById("productForm").reset();
+        showAlert("globalMsg", `Product "${id}" saved!`);
+        loadProducts();
+      } catch (err) {
+        showAlert("globalMsg", "Save failed: " + err.message, true);
+      }
+    };
+
+    // ==========================================
+    // 4. CUSTOMERS, LICENSES & DEVICE RESETS
+    // ==========================================
+    async function loadCustomers() {
+      const snap = await getDocs(collection(db, "users"));
+      allCustomers = [];
+      for (const userDoc of snap.docs) {
+        const licSnap = await getDocs(collection(db, "users", userDoc.id, "licenses"));
+        const licenses = [];
+        licSnap.forEach(l => licenses.push({ id: l.id, ...l.data() }));
+        allCustomers.push({ uid: userDoc.id, ...userDoc.data(), licenses });
+      }
+
+      // Populate Activate Customer dropdown
+      const sel = document.getElementById("actCustomer");
+      sel.innerHTML = allCustomers.length
+        ? allCustomers.map(c => `<option value="${c.uid}">${c.fullName || 'No Name'} — ${c.email}</option>`).join("")
+        : `<option value="">No registered customers</option>`;
+
+      renderCustomers(document.getElementById("customerSearch").value.trim().toLowerCase());
+    }
+
+    function renderCustomers(filter = "") {
+      const list = document.getElementById("customerList");
+      const filtered = allCustomers.filter(c =>
+        (c.fullName || "").toLowerCase().includes(filter) ||
+        (c.email || "").toLowerCase().includes(filter) ||
+        (c.businessName || "").toLowerCase().includes(filter) ||
+        (c.phone || "").toLowerCase().includes(filter)
+      );
+
+      if (!filtered.length) {
+        list.innerHTML = `<p style="color:var(--muted);">No matching customers found.</p>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.background = "#162032";
+
+        const licHtml = c.licenses.length
+          ? c.licenses.map(l => `
+              <div class="license-row" data-uid="${c.uid}" data-pid="${l.id}">
+                <div>
+                  <span class="badge ${l.status === 'active' ? 'badge-green' : 'badge-red'}">${(l.status || 'inactive').toUpperCase()}</span>
+                  <strong>${l.productId}</strong>
+                  <small style="color:var(--muted);"> | Ref: ${l.paymentRef || 'N/A'}</small>
+                </div>
+                <div style="font-size:0.82rem; color:var(--muted); margin-top:6px;">
+                  <strong>PC:</strong> ${l.pcDeviceId ? `${l.pcDeviceLabel \vert{}\vert{} 'Bound'} (${l.pcDeviceId})` : 'Empty'}<br/>
+                  <strong>Mobile:</strong> ${l.mobileDeviceId ? `${l.mobileDeviceLabel \vert{}\vert{} 'Bound'} (${l.mobileDeviceId})` : 'Empty'}
+                </div>
+                <div class="row-actions">
+                  <button class="btn btn-warning btn-sm reset-pc">Reset PC</button>
+                  <button class="btn btn-warning btn-sm reset-mob">Reset Mobile</button>
+                  <button class="btn btn-outline btn-sm toggle-status">
+                    ${l.status === 'active' ? 'Pause License' : 'Resume License'}
+                  </button>
+                </div>
+              </div>
+            `).join("")
+          : `<p style="font-size:0.84rem; color:var(--muted); margin-top:8px;">No licenses purchased yet.</p>`;
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <div>
+              <strong>${c.fullName || 'Unnamed'}</strong> — ${c.businessName || 'No Business'}
+              <div style="font-size:0.82rem; color:var(--muted);">
+                ${c.email} | ${c.phone || 'No phone'} | ${c.address || ''}
+              </div>
+            </div>
+            <div style="font-size:0.78rem; color:var(--muted);">Biz Name Edits: ${c.businessNameEdits || 0}/2</div>
+          </div>
+          ${licHtml}
+        `;
+
+        // Wire up per-license buttons
+        card.querySelectorAll(".license-row").forEach(row => {
+          const uid = row.dataset.uid;
+          const pid = row.dataset.pid;
+          const licRef = doc(db, "users", uid, "licenses", pid);
+
+          row.querySelector(".reset-pc").onclick = async () => {
+            if (!confirm(`Reset PC slot for ${c.email} (${pid})?`)) return;
+            await updateDoc(licRef, { pcDeviceId: null, pcDeviceLabel: null });
+            showAlert("globalMsg", `PC slot reset for ${c.email}`);
+            loadCustomers();
+          };
+
+          row.querySelector(".reset-mob").onclick = async () => {
+            if (!confirm(`Reset Mobile slot for ${c.email} (${pid})?`)) return;
+            await updateDoc(licRef, { mobileDeviceId: null, mobileDeviceLabel: null });
+            showAlert("globalMsg", `Mobile slot reset for ${c.email}`);
+            loadCustomers();
+          };
+
+          row.querySelector(".toggle-status").onclick = async () => {
+            const current = c.licenses.find(x => x.id === pid)?.status;
+            const nextStatus = current === "active" ? "paused" : "active";
+            await updateDoc(licRef, { status: nextStatus });
+            showAlert("globalMsg", `License "${pid}" set to ${nextStatus}`);
+            loadCustomers();
+          };
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("activateLicenseForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const uid = document.getElementById("actCustomer").value;
+      const productId = document.getElementById("actProduct").value;
+      const paymentRef = document.getElementById("actPayRef").value.trim();
+      if (!uid || !productId) return;
+
+      try {
+        await setDoc(doc(db, "users", uid, "licenses", productId), {
+          productId,
+          status: "active",
+          purchasedAt: new Date().toISOString(),
+          paymentRef,
+          pcDeviceId: null,
+          pcDeviceLabel: null,
+          mobileDeviceId: null,
+          mobileDeviceLabel: null
+        });
+        document.getElementById("actPayRef").value = "";
+        showAlert
